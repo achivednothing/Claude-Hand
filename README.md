@@ -1,10 +1,11 @@
+<p align="center"><img src="docs/icon.png" width="96" height="96" alt="Copper ASCII starburst"></p>
 <h1 align="center">Claude Hand</h1>
 <p align="center">Windows x64 · Colored ASCII · 10-second silent loop</p>
 
 <p align="center">
   <a href="https://github.com/achivednothing/Claude-Hand/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/achivednothing/Claude-Hand?style=flat-square&color=ff8b57&label=download"></a>
   <a href="https://github.com/achivednothing/Claude-Hand/actions/workflows/windows.yml"><img alt="Windows build" src="https://github.com/achivednothing/Claude-Hand/actions/workflows/windows.yml/badge.svg?branch=main"></a>
-  <a href="LICENSE"><img alt="Source code: MIT" src="https://img.shields.io/badge/code-MIT-a5edfd?style=flat-square"></a>
+  <a href="LICENSE"><img alt="Source code: MIT" src="https://img.shields.io/badge/code-MIT-ff9f57?style=flat-square"></a>
 </p>
 
 ![A copper-orange Claude starburst rotates between two gold hands. Colored ASCII on black.](docs/preview.gif)
