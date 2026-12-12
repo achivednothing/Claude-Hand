@@ -1,0 +1,46 @@
+cmake_minimum_required(VERSION 3.24)
+project(ClaudeHand VERSION 1.0.0 LANGUAGES CXX)
+
+if(NOT WIN32 OR NOT MSVC OR NOT CMAKE_SIZEOF_VOID_P EQUAL 8)
+    message(FATAL_ERROR "Build ClaudeHand with a 64-bit MSVC toolchain and the Windows SDK.")
+endif()
+enable_language(RC)
+set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+
+function(configure_native target)
+    target_compile_features(${target} PRIVATE cxx_std_17)
+    target_compile_definitions(${target} PRIVATE UNICODE _UNICODE)
+    target_compile_options(${target} PRIVATE "$<$<COMPILE_LANGUAGE:CXX>:/W4;/WX;/guard:cf;/utf-8>")
+    target_link_options(${target} PRIVATE /guard:cf /DYNAMICBASE /NXCOMPAT)
+    target_link_libraries(${target} PRIVATE user32 gdi32)
+endfunction()
+
+# Keep the resource and the chosen film together even with out-of-tree generators.
+file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/resources")
+configure_file(assets/star.gly resources/star.gly COPYONLY)
+configure_file(assets/claudehand.ico resources/claudehand.ico COPYONLY)
+file(SHA256 "${CMAKE_CURRENT_SOURCE_DIR}/assets/star.gly" FILM_HASH)
+file(SHA256 "${CMAKE_CURRENT_SOURCE_DIR}/assets/claudehand.ico" ICON_HASH)
+configure_file(src/ClaudeHand.rc.in resources/ClaudeHand.rc @ONLY)
+add_executable(ClaudeHand WIN32 src/main.cpp "${CMAKE_CURRENT_BINARY_DIR}/resources/ClaudeHand.rc")
+set_target_properties(ClaudeHand PROPERTIES SUFFIX ".scr")
+target_include_directories(ClaudeHand PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/resources")
+configure_native(ClaudeHand)
+
+include(CTest)
+if(BUILD_TESTING)
+    find_package(Python3 3.10 COMPONENTS Interpreter REQUIRED)
+    add_test(NAME film COMMAND "${Python3_EXECUTABLE}" -m unittest discover
+        -s "${CMAKE_CURRENT_SOURCE_DIR}/tests" -v)
+    add_test(NAME embedded COMMAND "${Python3_EXECUTABLE}"
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/embedded.py" "$<TARGET_FILE:ClaudeHand>")
+endif()
+
+option(CLAUDEHAND_DESKTOP_TEST "Exercise the saver on a separate local Windows desktop" OFF)
+if(BUILD_TESTING AND CLAUDEHAND_DESKTOP_TEST)
+    add_executable(window_test tests/window_test.cpp)
+    configure_native(window_test)
+    target_link_libraries(window_test PRIVATE psapi)
+    add_test(NAME desktop COMMAND window_test "$<TARGET_FILE:ClaudeHand>" wrap)
+    set_tests_properties(desktop PROPERTIES TIMEOUT 40)
+endif()
